@@ -44,6 +44,7 @@ switcher.insertAdjacentHTML('beforeend', recipes.map((r) => `<label class="ouro-
 const choose = (id: string) => {
   current = id
   const r = recipes.find((x) => x.id === id)!
+  if (!built) { renderSR(id); return }
   if (reduced) { stage.setRecipe(r); renderSR(id); return }
   canvas.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 150, easing: 'ease-in' }).finished.then(() => {
     stage.setRecipe(r)
@@ -60,7 +61,9 @@ const stageTop = () => stageSection.getBoundingClientRect().top + scrollY
 const stageRange = () => stageSection.offsetHeight - innerHeight
 let jumping = false
 addEventListener('scrollend', () => { jumping = false })
-toggle.addEventListener('change', (e) => {
+// A click, not a change, so choosing the option already shown still jumps there.
+toggle.addEventListener('click', (e) => {
+  if (!(e.target instanceof HTMLInputElement)) return
   jumping = !reduced
   const p = JUMP[(e.target as HTMLInputElement).value as keyof typeof JUMP]
   scrollTo({ top: stageTop() + stageRange() * p, behavior: reduced ? 'auto' : 'smooth' })
@@ -98,12 +101,14 @@ ro.observe(canvas)
 mq.addEventListener('change', () => { reduced = mq.matches; stage.reduced = reduced; stage.render(shown, true) })
 
 // Start. The stage is thousands of SVG nodes, so it is built only as it nears the screen.
+let built = false
 renderSR(current)
 measure(); shown = target; chaosShown = chaosTarget
 chaos(chaosShown)
 const near = new IntersectionObserver(([e]) => {
   if (!e.isIntersecting) return
   near.disconnect()
+  built = true
   stage.setRecipe(recipes.find((r) => r.id === current)!)
   document.fonts.ready.then(() => { stage.layout(); stage.render(shown, true) })
 }, { rootMargin: '200% 0px' })
