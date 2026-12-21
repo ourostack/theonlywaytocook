@@ -10,7 +10,7 @@ export default {
     const res = await env.ASSETS.fetch(req)
     const out = new Response(res.body, res)
     const h = out.headers
-    if (url.pathname.startsWith('/assets/') || url.pathname.startsWith('/photos/')) h.set('Cache-Control', 'public, max-age=31536000, immutable')
+    if (url.pathname.startsWith('/assets/') || url.pathname.startsWith('/photos/') || url.pathname.startsWith('/fonts/')) h.set('Cache-Control', 'public, max-age=31536000, immutable')
     h.set('X-Content-Type-Options', 'nosniff')
     h.set('Referrer-Policy', 'strict-origin-when-cross-origin')
     h.set('Permissions-Policy', 'camera=(), microphone=(), geolocation=()')

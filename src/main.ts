@@ -1,38 +1,31 @@
-import '@fontsource-variable/fraunces/opsz.css'
-import '@fontsource-variable/fraunces/opsz-italic.css'
-import '@fontsource-variable/source-serif-4/opsz.css'
-import '@fontsource-variable/source-serif-4/opsz-italic.css'
-import '@fontsource/ibm-plex-sans-condensed/latin-400.css'
-import '@fontsource/ibm-plex-sans-condensed/latin-500.css'
-import '@fontsource/ibm-plex-sans-condensed/latin-600.css'
+import './ouro/ouro-base.css'
+import './ouro/ouro-plain.css'
 import './style.css'
 import { bowlSVG } from './art'
 import { mountChaos } from './chaos'
-import { recipes } from './recipes'
+import { recipes, type Tex } from './recipes'
 import { JUMP, Stage } from './stage'
 
 const mq = window.matchMedia('(prefers-reduced-motion: reduce)')
 let reduced = mq.matches
 
-// Hero bowl.
-const heroBowl = document.querySelector<HTMLElement>('[data-hero-bowl]')
-if (heroBowl) heroBowl.innerHTML = bowlSVG('julienne', ['#e07a2e', '#f08a3c', '#c9601f'], 11)
+// Hero: a row of prep bowls, each settling into its place.
+const heroBowls: [Tex, string[]][] = [
+  ['julienne', ['#e1782b', '#f0954a']], ['mince', ['#f1e8cf', '#e2d3ad']], ['scallion', ['#5f9a3e', '#eef0d8']],
+  ['chilies', ['#a3201b', '#c83b25']], ['seeds', ['#e7d2a2', '#c9a66b']],
+]
+document.querySelector('[data-hero-bowls]')!.innerHTML = heroBowls.map(([tex, colors], i) => `<span style="--i:${i}">${bowlSVG(tex, colors, 11 + i)}</span>`).join('')
 
 // Chaos vignette.
 const chaosFig = document.querySelector<HTMLElement>('[data-chaos]')!
 const chaosSection = chaosFig.closest('section')!
-const chaos = mountChaos(chaosFig, reduced)
+const chaos = mountChaos(chaosFig)
 
 // The stage.
 const stageSection = document.querySelector<HTMLElement>('[data-stage]')!
 const canvas = stageSection.querySelector<HTMLElement>('[data-canvas]')!
 const caption = stageSection.querySelector<HTMLElement>('[data-caption]')!
-let lastCaption = ''
-const stage = new Stage(canvas, reduced, (t) => {
-  if (t === lastCaption) return
-  lastCaption = t
-  caption.textContent = t
-})
+const stage = new Stage(canvas, reduced, (t) => { if (caption.textContent !== t) caption.textContent = t })
 
 // Accessible text version of each recipe, in Spoonjoy's shape.
 const sr = stageSection.querySelector<HTMLElement>('[data-sr]')!
@@ -43,36 +36,36 @@ const renderSR = (id: string) => {
     s.ingredients.length ? `Ingredients: ${s.ingredients.map((i) => i.label).join(', ')}. ` : ''}${s.short}</li>`).join('')}</ol>`
 }
 
-// Switcher.
+// Switcher: an Ouro segmented choice, one radio per recipe.
 const switcher = stageSection.querySelector<HTMLElement>('[data-switcher]')!
 let current = new URLSearchParams(location.search).get('recipe') ?? recipes[0].id
 if (!recipes.some((r) => r.id === current)) current = recipes[0].id
-switcher.innerHTML = recipes.map((r) => `<button type="button" data-recipe="${r.id}">${r.switchLabel}</button>`).join('')
-const setPressed = () => switcher.querySelectorAll<HTMLButtonElement>('button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.recipe === current)))
+switcher.insertAdjacentHTML('beforeend', recipes.map((r) => `<label class="ouro-segment"><input type="radio" name="recipe" value="${r.id}"${r.id === current ? ' checked' : ''}>${r.switchLabel}</label>`).join(''))
 const choose = (id: string) => {
   current = id
-  setPressed()
   const r = recipes.find((x) => x.id === id)!
+  if (!built) { renderSR(id); return }
   if (reduced) { stage.setRecipe(r); renderSR(id); return }
-  canvas.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 180, easing: 'ease-in' }).finished.then(() => {
+  canvas.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 150, easing: 'ease-in' }).finished.then(() => {
     stage.setRecipe(r)
     renderSR(id)
-    canvas.animate([{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], { duration: 320, easing: 'cubic-bezier(.2,.7,.2,1)' })
+    canvas.animate([{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], { duration: 300, easing: 'cubic-bezier(0.23, 1, 0.32, 1)' })
   })
 }
-switcher.addEventListener('click', (e) => {
-  const b = (e.target as HTMLElement).closest<HTMLButtonElement>('button[data-recipe]')
-  if (b && b.dataset.recipe !== current) choose(b.dataset.recipe!)
-})
+switcher.addEventListener('change', (e) => choose((e.target as HTMLInputElement).value))
 
-// Jump buttons.
+// Jump: an Ouro segmented choice whose selection follows the scroll.
 const toggle = stageSection.querySelector<HTMLElement>('[data-toggle]')!
+const jumps = Array.from(toggle.querySelectorAll<HTMLInputElement>('input'))
 const stageTop = () => stageSection.getBoundingClientRect().top + scrollY
 const stageRange = () => stageSection.offsetHeight - innerHeight
+let jumping = false
+addEventListener('scrollend', () => { jumping = false })
+// A click, not a change, so choosing the option already shown still jumps there.
 toggle.addEventListener('click', (e) => {
-  const b = (e.target as HTMLElement).closest<HTMLButtonElement>('button[data-jump]')
-  if (!b) return
-  const p = JUMP[b.dataset.jump as keyof typeof JUMP]
+  if (!(e.target instanceof HTMLInputElement)) return
+  jumping = !reduced
+  const p = JUMP[(e.target as HTMLInputElement).value as keyof typeof JUMP]
   scrollTo({ top: stageTop() + stageRange() * p, behavior: reduced ? 'auto' : 'smooth' })
 })
 
@@ -83,8 +76,8 @@ const measure = () => {
   target = Math.min(1, Math.max(0, (scrollY - stageTop()) / range))
   const cr = chaosSection.getBoundingClientRect()
   chaosTarget = Math.min(1, Math.max(0, (innerHeight * 0.55 - cr.top) / (cr.height - innerHeight * 0.2)))
-  const pressed = target < 0.3 ? 'wall' : target < 0.8 ? 'place' : ''
-  toggle.querySelectorAll<HTMLButtonElement>('button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.jump === pressed)))
+  const at = target < 0.3 ? 'wall' : target < 0.8 ? 'place' : ''
+  if (!jumping) for (const j of jumps) j.checked = j.value === at
 }
 const frame = () => {
   raf = 0
@@ -107,10 +100,16 @@ const ro = new ResizeObserver(() => {
 ro.observe(canvas)
 mq.addEventListener('change', () => { reduced = mq.matches; stage.reduced = reduced; stage.render(shown, true) })
 
-// Start.
-setPressed()
-stage.setRecipe(recipes.find((r) => r.id === current)!)
+// Start. The stage is thousands of SVG nodes, so it is built only as it nears the screen.
+let built = false
 renderSR(current)
 measure(); shown = target; chaosShown = chaosTarget
-stage.render(shown, true); chaos(chaosShown)
-document.fonts?.ready.then(() => { stage.layout(); stage.render(shown, true) })
+chaos(chaosShown)
+const near = new IntersectionObserver(([e]) => {
+  if (!e.isIntersecting) return
+  near.disconnect()
+  built = true
+  stage.setRecipe(recipes.find((r) => r.id === current)!)
+  document.fonts.ready.then(() => { stage.layout(); stage.render(shown, true) })
+}, { rootMargin: '200% 0px' })
+near.observe(stageSection)

@@ -3,17 +3,24 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>The only way to cook</title>
+  <title>The only way to cook: a love letter to mise en place</title>
   <meta name="description" content="A love letter to mise en place: why cooking feels chaotic, how professional kitchens made it calm, and what a recipe really is.">
   <meta name="theme-color" content="#f1f0ea">
-  <meta property="og:title" content="The only way to cook">
-  <meta property="og:description" content="…is with everything in its place. A love letter to mise en place.">
+  <link rel="canonical" href="https://theonlywaytocook.com/">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="/fonts/fraunces.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/source-serif.woff2" as="font" type="font/woff2" crossorigin>
+  <meta property="og:site_name" content="The only way to cook">
+  <meta property="og:title" content="The only way to cook is with everything in its place">
+  <meta property="og:description" content="Why cooking feels chaotic, how professional kitchens made it calm, and what a recipe really is. A love letter to mise en place.">
   <meta property="og:image" content="https://theonlywaytocook.com/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="The only way to cook is with everything in its place, above a row of five prep bowls.">
   <meta property="og:url" content="https://theonlywaytocook.com/">
   <meta property="og:type" content="article">
   <meta name="twitter:card" content="summary_large_image">
-  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-  <link rel="canonical" href="https://theonlywaytocook.com/">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"The only way to cook is with everything in its place","alternativeHeadline":"A love letter to mise en place","description":"Why cooking feels chaotic, how professional kitchens made it calm with mise en place, and what a recipe really is: steps that make things.","image":"https://theonlywaytocook.com/og.png","url":"https://theonlywaytocook.com/","mainEntityOfPage":"https://theonlywaytocook.com/","inLanguage":"en","datePublished":"2026-12-20","dateModified":"2026-12-21","about":["Mise en place","Recipes","Auguste Escoffier"],"author":{"@type":"Organization","name":"Spoonjoy","url":"https://spoonjoy.app"},"publisher":{"@type":"Organization","name":"Spoonjoy","url":"https://spoonjoy.app"}}</script>
 </head>
 <body>
   <main>
@@ -22,8 +29,8 @@
         <p class="kicker">A love letter to mise en place</p>
         <h1>The only way to cook</h1>
         <p class="hero-sub">is with everything in its place.</p>
+        <div class="hero-bowls" aria-hidden="true" data-hero-bowls></div>
       </div>
-      <div class="hero-bowl" aria-hidden="true" data-hero-bowl></div>
       <div class="hero-cue" aria-hidden="true"><span></span></div>
     </header>
 
@@ -72,16 +79,17 @@
       <h2 id="stage-title" class="visually-hidden">A recipe, put in its place</h2>
       <div class="stage-sticky">
         <div class="stage-bar">
-          <div class="switcher" role="group" aria-label="Choose a recipe" data-switcher></div>
-          <div class="stage-toggle" role="group" aria-label="Jump to" data-toggle>
-            <button type="button" data-jump="wall">Wall of text</button>
-            <button type="button" data-jump="place">In its place</button>
-          </div>
+          <fieldset class="ouro-segmented" data-switcher><legend class="visually-hidden">Recipe</legend></fieldset>
+          <fieldset class="ouro-segmented stage-toggle" data-toggle>
+            <legend class="visually-hidden">Jump to</legend>
+            <label class="ouro-segment"><input type="radio" name="jump" value="wall">Wall of text</label>
+            <label class="ouro-segment"><input type="radio" name="jump" value="place">In its place</label>
+          </fieldset>
         </div>
         <div class="stage-canvas" data-canvas aria-hidden="true"></div>
         <p class="stage-caption" data-caption aria-live="polite"></p>
       </div>
-      <div class="stage-sr" data-sr></div>
+      <div class="visually-hidden" data-sr></div>
     </section>
 
     <section class="prose aha" aria-labelledby="aha-title">
