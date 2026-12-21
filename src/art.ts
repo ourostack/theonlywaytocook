@@ -29,7 +29,7 @@ function inDisc(r: () => number, R: number) {
   return [Math.cos(a) * d, Math.sin(a) * d]
 }
 
-function mix(a: string, b: string, t: number) {
+export function mix(a: string, b: string, t: number) {
   const pa = parseInt(a.slice(1), 16), pb = parseInt(b.slice(1), 16)
   const ch = (p: number, s: number) => (p >> s) & 255
   const c = (s: number) => Math.round(ch(pa, s) + (ch(pb, s) - ch(pa, s)) * t)
@@ -44,7 +44,7 @@ export function texture(tex: Tex, colors: string[], R: number, seed: number): st
   switch (tex) {
     case 'rice': {
       s += `<circle r="${R}" fill="${mix(c1, c2, 0.5)}"/>`
-      const n = Math.round(R * R * 0.5)
+      const n = Math.round(R * R * 0.3)
       for (let i = 0; i < n; i++) {
         const [x, y] = inDisc(r, R)
         const a = r() * 180
