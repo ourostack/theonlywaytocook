@@ -15,7 +15,7 @@ const T = {
   edgesStart: 0.82, edgesEnd: 0.93,
   dishStart: 0.9, dishEnd: 0.98,
 }
-export const JUMP = { wall: 0.015, place: 0.6, graph: 0.97 }
+export const JUMP = { wall: 0.015, place: 0.6 }
 
 const clamp = (x: number, a = 0, b = 1) => Math.min(b, Math.max(a, x))
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t
@@ -187,6 +187,7 @@ export class Stage {
   // Layout: compute every state's geometry for the current size.
   // -------------------------------------------------------------------------
   layout() {
+    if (!this.recipe) return
     const cr = this.canvas.getBoundingClientRect()
     this.W = cr.width; this.H = cr.height
     const W = this.W, H = this.H
@@ -209,13 +210,11 @@ export class Stage {
     // Chip starting points: over their list line.
     for (const [key, li] of this.lineEls) {
       const t = li.querySelector('.line-text') as HTMLElement
-      const r = { x: wx + t.offsetLeft * s + li.offsetLeft * 0, y: 0, w: 0, h: 0 }
       // offsetTop chains through the wall; walk up to it.
       let x = 0, y = 0, el: HTMLElement | null = t
       while (el && el !== wall) { x += el.offsetLeft; y += el.offsetTop; el = el.offsetParent as HTMLElement | null }
-      r.x = wx + x * s; r.y = wy + y * s; r.w = t.offsetWidth * s; r.h = t.offsetHeight * s
-      const chips = this.lineChips.get(key) || []
-      chips.forEach((c, k) => { c.from = { ...r, y: r.y + k * 0 }; c.fromScale = s * (parseFloat(getComputedStyle(t).fontSize) / 15) })
+      const r = { x: wx + x * s, y: wy + y * s, w: t.offsetWidth * s, h: t.offsetHeight * s }
+      for (const c of this.lineChips.get(key) ?? []) { c.from = r; c.fromScale = s * (parseFloat(getComputedStyle(t).fontSize) / 15) }
     }
 
     // Trays grid.
@@ -293,16 +292,10 @@ export class Stage {
       const colW = (right - left) / Math.max(1, L)
       layers.forEach((ids, li) => {
         const n = ids.length
-        const lines = 1
-        const perLine = Math.ceil(n / lines)
-        const nd = Math.min(84, (H - 40) / perLine * 0.66, colW * 0.5)
+        const nd = Math.min(84, (H - 40) / n * 0.66, colW * 0.5)
         ids.forEach((id, k) => {
-          const line = Math.floor(k / perLine), kk = k % perLine
-          const inLine = Math.min(perLine, n - line * perLine)
-          const slotH = (H - 30) / inLine
-          const sub = Math.min(colW / lines, 230)
-          const x = left + colW * li + (lines > 1 ? line * sub : 0) + nd / 2
-          const y = 15 + slotH * (kk + 0.5) + (lines > 1 && line % 2 ? slotH / 2 : 0) - 6 - (lines > 1 ? slotH / 4 : 0)
+          const x = left + colW * li + nd / 2
+          const y = 15 + ((H - 30) / n) * (k + 0.5) - 6
           const u = (y - H / 2) / (H / 2)
           const xArc = x + (li === L - 1 && n > 3 ? Math.min(90, colW * 0.3) * (1 - u * u) : 0)
           const node = this.nodes[id]
@@ -370,7 +363,7 @@ export class Stage {
   // Render one frame for progress p.
   // -------------------------------------------------------------------------
   render(p: number, force = false) {
-    if (!force && Math.abs(p - this.p) < 1e-5) return
+    if (!this.recipe || (!force && Math.abs(p - this.p) < 1e-5)) return
     this.p = p
     const R = this.reduced
     const q = (t: number) => (R ? (t < 0.5 ? 0 : 1) : t)
@@ -500,7 +493,7 @@ export class Stage {
   chipT(c: ChipModel, p: number) {
     const n = this.chips.length
     const window = T.chipsEnd - T.chipsStart
-    const dur = Math.min(0.08, window * 0.45)
+    const dur = Math.min(0.08, (window * 4) / n)
     const start = T.chipsStart + (c.order / Math.max(1, n - 1)) * (window - dur)
     return span(p, start, start + dur)
   }
