@@ -1,9 +1,7 @@
 import { bowlSVG, dishSVG, hash } from './art'
 import type { Recipe } from './recipes'
 
-// ---------------------------------------------------------------------------
 // Timeline. One progress value p (0–1) drives the whole stage.
-// ---------------------------------------------------------------------------
 const T = {
   readStart: 0.05, readEnd: 0.22,
   traysStart: 0.245, traysEnd: 0.32,
@@ -40,7 +38,6 @@ export class Stage {
   reduced: boolean
   W = 0; H = 0
   wall!: HTMLElement
-  wallScale = 1
   lineEls = new Map<string, HTMLElement>()
   lineChips = new Map<string, ChipModel[]>()
   mentions: { el: HTMLElement; step: number; idx: number }[] = []
@@ -64,9 +61,7 @@ export class Stage {
     this.onCaption = onCaption
   }
 
-  // -------------------------------------------------------------------------
   // Build
-  // -------------------------------------------------------------------------
   setRecipe(recipe: Recipe) {
     this.recipe = recipe
     this.canvas.textContent = ''
@@ -183,9 +178,7 @@ export class Stage {
     return `<span class="wstep" data-step="${n - 1}">${html}</span>`
   }
 
-  // -------------------------------------------------------------------------
   // Layout: compute every state's geometry for the current size.
-  // -------------------------------------------------------------------------
   layout() {
     if (!this.recipe) return
     const cr = this.canvas.getBoundingClientRect()
@@ -202,7 +195,6 @@ export class Stage {
     wall.style.width = `${Math.min(W - pad * 2, narrow ? 560 : 1000)}px`
     const ww = wall.offsetWidth, wh = wall.offsetHeight
     const s = Math.min(1, (H - pad * 2) / wh, (W - pad * 2) / ww)
-    this.wallScale = s
     const wx = (W - ww * s) / 2, wy = Math.max(pad, (H - wh * s) / 2)
     wall.style.transform = `translate(${wx}px, ${wy}px) scale(${s})`
     wall.dataset.x = String(wx); wall.dataset.y = String(wy)
@@ -359,9 +351,7 @@ export class Stage {
     }
   }
 
-  // -------------------------------------------------------------------------
   // Render one frame for progress p.
-  // -------------------------------------------------------------------------
   render(p: number, force = false) {
     if (!this.recipe || (!force && Math.abs(p - this.p) < 1e-5)) return
     this.p = p
