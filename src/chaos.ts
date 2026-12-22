@@ -2,7 +2,8 @@ import { mix, rng } from './art'
 
 // A board and a pan, from above. Scroll moves time forward: the onion is
 // diced in fits and never catches up, while the garlic in the pan goes gold,
-// brown, then black.
+// brown, then black. The oil's shimmer and the smoke move with the scroll too, so
+// nothing runs while the page rests.
 
 const f = (n: number) => n.toFixed(2)
 const clamp = (x: number) => Math.min(1, Math.max(0, x))
@@ -28,8 +29,8 @@ export function mountChaos(fig: HTMLElement) {
   const onion = pieces(16, () => { const [x, y] = inPan(16); return [x, y, r() * 360, `<path class="pc" d="M-2.6 0 Q 0 -2.2 2.6 0" stroke="#efe2c2" stroke-opacity="0.85" stroke-width="1.3" fill="none" stroke-linecap="round"/>`] })
   const burn: number[] = []
   const garlic = pieces(40, () => { const [x, y] = inPan(18); burn.push((r() - 0.5) * 0.22); return [x, y, r() * 180, `<ellipse class="pc" rx="${f(1.3 + r() * 0.8)}" ry="${f(0.9 + r() * 0.5)}" stroke-width="0.25"/>`] })
-  const sheen = [0, 1, 2, 3].map((i) => `<circle class="ripple" cx="60" cy="-18" r="${9 + i * 5}" fill="none" stroke="#fff" stroke-width="0.4" style="animation-delay:${i * 0.6}s"/>`).join('')
-  const smoke = [0, 1, 2, 3].map((i) => `<path class="wisp" d="M${53 + i * 5} -30 c -5 -8 5 -12 0 -19 c -5 -8 5 -11 0 -18" stroke="#a39d95" stroke-width="${2.6 - i * 0.3}" fill="none" stroke-linecap="round" style="animation-delay:${i * 0.8}s"/>`).join('')
+  const sheen = [0, 1, 2, 3].map((i) => `<circle class="ripple" cx="60" cy="-18" r="${9 + i * 5}" fill="none" stroke="#fff" stroke-width="0.4"/>`).join('')
+  const smoke = [0, 1, 2, 3].map((i) => `<path class="wisp" d="M${53 + i * 5} -30 c -5 -8 5 -12 0 -19 c -5 -8 5 -11 0 -18" stroke="#a39d95" stroke-width="${2.6 - i * 0.3}" fill="none" stroke-linecap="round"/>`).join('')
 
   fig.innerHTML = `<svg viewBox="-56 -60 168 118" role="img" aria-label="A cutting board with a half-diced onion next to a pan of garlic that is starting to burn.">
     <defs>
@@ -70,6 +71,7 @@ export function mountChaos(fig: HTMLElement) {
   const dice$ = $('.dice .pc'), onion$ = $('.onion .pc'), garlic$ = $('.garlic .pc')
   const uncut = fig.querySelector<SVGRectElement>('.uncut')!
   const smoke$ = fig.querySelector<SVGGElement>('.smoke')!, sheen$ = fig.querySelector<SVGGElement>('.sheen')!
+  const ripple$ = $('.ripple'), wisp$ = $('.wisp')
   // Each piece arrives over a short span of its own, scaling up from 60%.
   const arrive = (els: SVGElement[], count: number) => els.forEach((el, i) => {
     const v = clamp(count - i)
@@ -92,5 +94,15 @@ export function mountChaos(fig: HTMLElement) {
     onion$.forEach((el) => el.style.stroke = mix('#efe2c2', '#c98f3e', g * 0.8))
     sheen$.style.opacity = String(f(Math.min(1, q * 3) * 0.5 * (1 - g)))
     smoke$.style.opacity = String(f(smooth(clamp((g - 0.55) / 0.35))))
+    ripple$.forEach((el, i) => {
+      const t = (q * 10 + i / 4) % 1
+      el.style.opacity = f(Math.sin(t * Math.PI) * 0.6)
+      el.style.transform = `scale(${f(0.6 + 0.45 * t)})`
+    })
+    wisp$.forEach((el, i) => {
+      const t = (q * 8 + i / 4) % 1
+      el.style.opacity = f(Math.sin(t * Math.PI) * 0.7)
+      el.style.transform = `translateY(${f(6 - 16 * t)}px)`
+    })
   }
 }
