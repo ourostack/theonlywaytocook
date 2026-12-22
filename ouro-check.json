@@ -1,0 +1,21 @@
+{
+  "walks": [
+    {
+      "surface": "site",
+      "flow": "read the page, follow a recipe as it sorts itself into steps, and get back from a wrong address",
+      "seats": {
+        "a new person": "On a phone the longest step name, Gochujang sauce, was cut off in its tray; the trays' titles are set a little tighter and every name now fits.",
+        "someone with text enlarged": "At double text size the recipe picker, one heading word and one ingredient ran past the right edge; the picker now stacks, the title stops at the screen's width and the ingredient wraps. The steps behind the picker stay crowded at that size.",
+        "someone who followed a broken link": "A wrong address showed an empty page; it now says so and links back."
+      },
+      "copy": [
+        {
+          "where": "the not found page's heading",
+          "candidates": ["Page not found", "Nothing in this place", "This bowl is empty"],
+          "chosen": "Nothing in this place"
+        }
+      ],
+      "walked": ["walks/opening-390.png", "walks/steps-390.png", "walks/steps-390-text-200.png", "walks/not-found-390.png"]
+    }
+  ]
+}

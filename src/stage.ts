@@ -237,7 +237,7 @@ export class Stage {
       const tray = this.trays[si]
       tray.rect = rect
       tray.el.style.width = `${rect.w}px`; tray.el.style.height = `${rect.h}px`
-      tray.text.style.fontSize = narrow || th < 150 ? '0.72rem' : ''
+      tray.text.style.fontSize = narrow || th < 150 ? 'var(--text-label)' : ''
       const textH = tray.text.offsetHeight + 12
       // Bowls inside the tray.
       const k = st.ingredients.length
