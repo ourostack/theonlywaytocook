@@ -1,0 +1,32 @@
+name: Deploy
+
+# Puts main live at https://theonlywaytocook.com. It never runs for a pull request: the repository is public, and the
+# deploy token may change the live site.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: npm ci && npm run build
+      - run: npx wrangler deploy
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      - name: Check the live site
+        run: |
+          curl -fsSI --retry 5 --retry-all-errors https://theonlywaytocook.com/ | grep -i '^strict-transport-security: max-age=31536000'
+          curl -sS https://theonlywaytocook.com/no-such-page | grep -q 'Nothing in this place'
