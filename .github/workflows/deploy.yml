@@ -23,9 +23,12 @@ jobs:
         with:
           persist-credentials: false
       - run: npm ci && npm run build
-      - run: npx wrangler deploy
-        env:
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      # Two deploys, so no page is without its scripts and styles while the new version spreads.
+      - uses: ourostack/.github/tools/deploy-site@main
+        with:
+          site: dist
+          hashed: assets
+          api-token: ${{ secrets.CLOUDFLARE_API_TOKEN }}
       - name: Check the live site
         run: |
           curl -fsSI --retry 5 --retry-all-errors https://theonlywaytocook.com/ | grep -i '^strict-transport-security: max-age=31536000'
