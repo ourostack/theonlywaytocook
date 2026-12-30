@@ -191,12 +191,13 @@ cite { display: block; font-family: var(--ui); font-style: normal; font-size: va
 }
 .chaos-figure svg { display: block; width: 100%; height: 100%; overflow: visible; }
 .chaos-figure .pc { transform-box: fill-box; transform-origin: center; }
-.chaos-copy { grid-column: 4; grid-row: 1; padding-top: 30vh; }
+.chaos-copy { grid-column: 4; grid-row: 1; padding-top: 30vh; container-type: inline-size; }
 .chaos-copy p { margin: 0 0 42vh; font-size: var(--text-body); line-height: 1.5; }
 .chaos-copy p:last-child { margin-bottom: 24vh; }
 .chaos-copy .chaos-turn {
   font-family: var(--display);
-  font-size: var(--text-turn);
+  /* Two short sentences, a line each: never so large that the first one wraps. */
+  font-size: min(var(--text-turn), 9cqi);
   line-height: 1.05;
   letter-spacing: -0.02em;
 }
