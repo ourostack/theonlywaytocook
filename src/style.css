@@ -98,7 +98,6 @@ img { display: block; max-width: 100%; height: auto; }
   line-height: 0.92;
   letter-spacing: -0.025em;
   margin: 0;
-  text-wrap: balance;
 }
 .hero-sub {
   font-family: var(--display);
@@ -133,29 +132,30 @@ img { display: block; max-width: 100%; height: auto; }
 /* Prose ------------------------------------------------------------------- */
 .prose {
   display: grid;
-  grid-template-columns: [full-start] minmax(var(--side), 1fr) [wide-start] minmax(0, 8rem) [content-start] minmax(0, 40rem) [content-end] minmax(0, 8rem) [wide-end] minmax(var(--side), 1fr) [full-end];
+  grid-template-columns: minmax(var(--side), 1fr) minmax(0, 76rem) minmax(var(--side), 1fr);
   padding-block: clamp(4rem, 10vh, 8rem);
 }
-.prose > * { grid-column: content; }
-@media (max-width: 48rem) {
-  .prose { grid-template-columns: [full-start] var(--side) [wide-start content-start] minmax(0, 1fr) [content-end wide-end] var(--side) [full-end]; }
+.prose > * { grid-column: 2; }
+/* Words with the picture, quote or card they belong to: beside each other where there is room, else one after the other. */
+.pair > * { min-width: 0; }
+@media (min-width: 52rem) {
+  .pair { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(2.5rem, 6vw, 6rem); align-items: start; margin-bottom: clamp(3rem, 9vh, 6rem); }
+  .prose .pair > * > :first-child { margin-top: 0; }
+  .pair > * > :last-child { margin-bottom: 0; }
 }
-.prose > .wide { grid-column: wide; }
-.prose p { margin: 0 0 1.15em; text-wrap: pretty; hanging-punctuation: first; }
+.prose p { margin: 0 0 1.15em; hanging-punctuation: first; }
 .prose h2 {
   font-family: var(--display);
   font-size: var(--text-title);
   line-height: 1;
   letter-spacing: -0.02em;
   margin: 0 0 2.2rem;
-  text-wrap: balance;
 }
 .h-kicker { display: block; margin-bottom: 1.1rem; }
 
 .plate { margin: 2.6rem 0 2.8rem; }
 .plate img, .bleed img { background: var(--muted); }
 .plate img { border-radius: var(--radius-sm); width: 100%; }
-figcaption, .colophon p { text-wrap: pretty; }
 figcaption { font-family: var(--ui); font-size: var(--text-label); line-height: 1.45; color: var(--muted-foreground); margin-top: 0.8rem; }
 .credit { color: var(--muted-foreground); display: inline-block; }
 .credit a { color: inherit; }
@@ -192,7 +192,7 @@ cite { display: block; font-family: var(--ui); font-style: normal; font-size: va
 .chaos-figure svg { display: block; width: 100%; height: 100%; overflow: visible; }
 .chaos-figure .pc { transform-box: fill-box; transform-origin: center; }
 .chaos-copy { grid-column: 4; grid-row: 1; padding-top: 30vh; }
-.chaos-copy p { margin: 0 0 42vh; font-size: var(--text-body); line-height: 1.5; text-wrap: pretty; }
+.chaos-copy p { margin: 0 0 42vh; font-size: var(--text-body); line-height: 1.5; }
 .chaos-copy p:last-child { margin-bottom: 24vh; }
 .chaos-copy .chaos-turn {
   font-family: var(--display);
@@ -239,7 +239,7 @@ cite { display: block; font-family: var(--ui); font-style: normal; font-size: va
   .tray { --track: 0.04em; }
 }
 .stage-canvas { position: relative; }
-.stage-caption { margin: 0; text-wrap: balance; padding: 0.3rem var(--side) calc(0.9rem + env(safe-area-inset-bottom)); text-align: center; font-family: var(--ui); font-size: var(--text-label); letter-spacing: 0.02em; color: var(--muted-foreground); min-height: 2.6rem; transition: opacity .4s; }
+.stage-caption { margin: 0; padding: 0.3rem var(--side) calc(0.9rem + env(safe-area-inset-bottom)); text-align: center; font-family: var(--ui); font-size: var(--text-label); letter-spacing: 0.02em; color: var(--muted-foreground); min-height: 2.6rem; transition: opacity .4s; }
 
 /* Things on the stage are positioned by script with transforms. */
 .stage-canvas > * { position: absolute; left: 0; top: 0; will-change: transform, opacity; }
@@ -345,7 +345,7 @@ cite { display: block; font-family: var(--ui); font-style: normal; font-size: va
 .bleed figcaption { padding: 0 var(--side); text-align: center; }
 
 .close { padding-bottom: 14vh; }
-.close-line { font-family: var(--display); font-size: var(--text-turn); line-height: 1.1; letter-spacing: -0.015em; margin-top: 2.4rem !important; }
+.prose .close-line { font-family: var(--display); font-size: var(--text-turn); line-height: 1.1; letter-spacing: -0.015em; margin-top: 2.4rem; }
 .close-link { margin-top: 2.6rem !important; font-family: var(--ui); font-size: var(--text-ui); letter-spacing: 0.04em; }
 .close-link a { text-decoration: none; border-bottom: 1px solid color-mix(in srgb, var(--ink) 30%, transparent); padding-bottom: 2px; transition: border-color .3s; }
 .close-link a:hover { border-color: var(--ink); }
