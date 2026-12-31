@@ -1,7 +1,8 @@
 name: Deploy
 
 # Puts main live at https://theonlywaytocook.com. It never runs for a pull request: the repository is public, and the
-# deploy token may change the live site.
+# deploy token may change the live site. The job ends once the live address answers with this commit, and GitHub keeps that
+# time as a deployment to `production`, which the PR clock reads (ourostack/.github, tools/pr-clock/go-live.mjs).
 on:
   push:
     branches: [main]
@@ -18,11 +19,13 @@ jobs:
   deploy:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: { name: production, url: "https://theonlywaytocook.com" }
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - run: npm ci && npm run build
+      - run: npm ci && npm run build && echo "$GITHUB_SHA" > dist/version.txt
       # Two deploys, so no page is without its scripts and styles while the new version spreads.
       - uses: ourostack/.github/tools/deploy-site@main
         with:
@@ -31,5 +34,10 @@ jobs:
           api-token: ${{ secrets.CLOUDFLARE_API_TOKEN }}
       - name: Check the live site
         run: |
+          for try in {1..60}; do
+            [ "$(curl -fsS --max-time 10 "https://theonlywaytocook.com/version.txt?$GITHUB_RUN_ID-$try" || true)" = "$GITHUB_SHA" ] && break
+            [ "$try" != 60 ] || { echo "::error::theonlywaytocook.com doesn't answer with $GITHUB_SHA"; exit 1; }
+            sleep 2
+          done
           curl -fsSI --retry 5 --retry-all-errors https://theonlywaytocook.com/ | grep -i '^strict-transport-security: max-age=31536000'
           curl -sS https://theonlywaytocook.com/no-such-page | grep -q 'Nothing in this place'
